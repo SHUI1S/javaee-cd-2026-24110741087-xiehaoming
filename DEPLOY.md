@@ -21,7 +21,7 @@
 ## 二、目录与端口约定
 
 ```
-studious-happiness/
+javaee-cd-2026-24110741087-xiehaoming/
 ├── backend/                 # SSM 后端 Maven 工程
 │   ├── pom.xml
 │   └── src/main/

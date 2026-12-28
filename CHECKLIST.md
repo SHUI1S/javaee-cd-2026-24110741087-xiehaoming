@@ -1,6 +1,6 @@
 # 实验八交付检查清单对照表
 
-> 仓库：SHUI1S/studious-happiness　核查日期：2026-12-02
+> 仓库：SHUI1S/javaee-cd-2026-24110741087-xiehaoming（原仓库名 `studious-happiness`）　核查日期：2026-12-02；命名与必备文档补齐日期：2026-12-28
 > 核查方式：源码静态审查 + 本机 `mvn clean package` 构建验证（JDK 1.8.0_504 / Maven 3.9.9）
 > 最新状态：三轮加固后重新打包 **BUILD SUCCESS**，23 个源文件编译通过，产出 `target/dm-study.war`；本地与 `origin/main` 齐平，共 25 次提交
 
