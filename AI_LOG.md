@@ -31,7 +31,7 @@
 | 7 | 2026-12-02 | 初始化脚本与删题保护 | `init.sql` 需可重复执行；删除被错题引用的题目时不能暴露数据库外键异常；题库页需要能直接加入错题本。 | 调整删表顺序并临时关闭外键检查；删除前统计错题引用；新增题库“加入错题本”弹窗和错误原因录入。 | 提交 `f19304f`、`f629fbb`、`4506769`；脚本连续执行、引用题删除和重复加入均验证。 |
 | 8 | 2026-12-02 | 局域网演示与 401 处理 | 演示时需要局域网访问；会话过期后前端不能停留在白屏或无效页面。 | devServer 监听 `0.0.0.0`，Cookie Domain 置空；后端未登录返回 HTTP 401；Axios 响应拦截器清理登录态并跳转登录页。 | 提交 `4c554a8`、`f6c8413`；浏览器走查截图保存在 `docs/screenshots/`。 |
 | 9 | 2026-12-02 至 2026-12-03 | 配对部署与实验报告 | 整理搭档部署记录、实验一至实验八报告和部署确认材料。 | 归档 `reports/`，在 README 增加报告入口，记录搭档部署确认状态。 | 提交 `d25f8aa`、`16006d8`、`5633275`、`9c59209`、`747b399`。 |
-| 10 | 2026-12-28 | 仓库命名与必备文档补齐 | 本轮指令原文要点：仓库名 `studious-happiness` 不符合 `javaee-cd-年份-学号-姓名拼音`；缺少 `AI_LOG`、需求文档、架构与数据库文档；学号为 24110741087，姓名为解浩明，要求按要求修改。 | 核对 README、CHECKLIST、SQL、Controller、Service、Mapper、前端路由和配置；新增本文件、`需求文档.md`、`架构与数据库文档.md`，更新 README 文档入口；提交并推送；通过 GitHub 设置将仓库改名为 `javaee-cd-2026-24110741087-xiehaoming`，同步本地 remote。 | 以本轮提交记录、GitHub 仓库页面和 `git remote -v` 结果为准。 |
+| 10 | 2026-12-28 | 仓库命名与必备文档补齐 | 本轮指令原文要点：仓库名 `studious-happiness` 不符合 `javaee-cd-年份-学号-姓名拼音`；缺少 `AI_LOG`、需求文档、架构与数据库文档；学号为 24110741087，姓名为解浩明，要求按要求修改。 | 核对 README、CHECKLIST、SQL、Controller、Service、Mapper、前端路由和配置；新增本文件、`需求文档.md`、`架构与数据库文档.md`，更新 README 文档入口；提交并推送到 `main`（提交 `8d7cd7b`）；随后通过 GitHub API 将仓库改名为 `javaee-cd-2026-24110741087-xiehaoming`，并将本地 `origin` 同步到新地址。 | GitHub API 返回 `full_name=SHUI1S/javaee-cd-2026-24110741087-xiehaoming`；`git remote -v` 已显示新地址，`git ls-remote origin HEAD` 返回 `8d7cd7be5db4f586a4ab2ac06f80eea4c9d0ffdc`。 |
 
 ## 三、典型交互示例（本轮整理）
 
