@@ -1,4 +1,5 @@
 # ---- Maven 构建产物 ----
+src/backend/target/
 backend/target/
 target/
 *.war
@@ -6,6 +7,8 @@ target/
 *.class
 
 # ---- Node / 前端 ----
+src/frontend/node_modules/
+src/frontend/dist/
 node_modules/
 dist/
 npm-debug.log*

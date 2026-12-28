@@ -20,18 +20,25 @@
 
 ## 二、目录与端口约定
 
-```
+```text
 javaee-cd-2026-24110741087-xiehaoming/
-├── backend/                 # SSM 后端 Maven 工程
-│   ├── pom.xml
-│   └── src/main/
-│       ├── java/com/dm/     # controller / service / mapper / entity / dto / interceptor / exception / util
-│       ├── resources/       # spring 配置、mybatis 映射、jdbc.properties
-│       └── webapp/WEB-INF/web.xml
-├── src/                     # Vue 前端源码（views / router / main.js）
-├── public/index.html
-├── sql/init.sql             # 数据库初始化脚本（建库建表 + 测试数据）
-├── package.json / vue.config.js
+├── db/
+│   ├── schema.sql           # 建库、建表、外键脚本
+│   ├── data.sql             # 测试账号、题目和错题初始化数据
+│   └── README.md
+├── src/
+│   ├── backend/             # SSM 后端 Maven 工程
+│   │   ├── pom.xml
+│   │   └── src/main/
+│   │       ├── java/com/dm/ # controller / service / mapper / entity / dto / interceptor / exception / util
+│   │       ├── resources/   # spring 配置、mybatis 映射、jdbc.properties
+│   │       └── webapp/WEB-INF/web.xml
+│   └── frontend/            # Vue 前端工程
+│       ├── package.json / vue.config.js
+│       ├── public/index.html
+│       └── src/             # views / router / main.js
+├── docs/                    # 需求、设计、截图等文档
+├── reports/                 # 实验报告
 └── DEPLOY.md
 ```
 
@@ -40,23 +47,26 @@ javaee-cd-2026-24110741087-xiehaoming/
 | 后端 Tomcat 端口 | 8081 | 与前端 `vue.config.js` 代理 target 保持一致 |
 | 后端上下文路径 | `/dm-study` | WAR 包名 `dm-study.war`，接口前缀 `/dm-study/api` |
 | 前端开发端口 | 8080 | `npm run serve` |
-| 数据库名 | `dm_study` | 见 `sql/init.sql` |
-| 数据库账号 | `root` / `root` | 见 `backend/src/main/resources/jdbc.properties`，部署时按本机修改 |
+| 数据库名 | `dm_study` | 见 `db/schema.sql` |
+| 数据库账号 | `root` / `root` | 见 `src/backend/src/main/resources/jdbc.properties`，部署时按本机修改 |
 
 ## 三、第一步：初始化数据库
 
 1. 启动 MySQL 8，确认 `localhost:3306` 可连接。
-2. 执行初始化脚本（二选一）：
+2. 先执行建库建表脚本，再执行初始化数据脚本：
 
 ```bash
-# 方式 A：命令行
-mysql -u root -p < sql/init.sql
-
-# 方式 B：客户端（Navicat / DBeaver / MySQL Workbench）
-# 打开 sql/init.sql，整份执行
+# 方式 A：命令行（按顺序执行）
+mysql -u root -p < db/schema.sql
+mysql -u root -p < db/data.sql
 ```
 
-3. 校验：应生成数据库 `dm_study`，三张表 `user`、`question`、`wrong_question`，并写入 2 个用户、10 道题、5 条错题。脚本已关闭外键检查并按子表到父表顺序删表，可重复执行不会报外键约束错误。
+```text
+# 方式 B：客户端（Navicat / DBeaver / MySQL Workbench）
+# 先打开并执行 db/schema.sql，再打开并执行 db/data.sql
+```
+
+3. 校验：应生成数据库 `dm_study`，三张表 `user`、`question`、`wrong_question`，并写入 2 个用户、10 道题、5 条错题。`schema.sql` 已关闭外键检查并按子表到父表顺序删表，可重复执行不会报外键约束错误；重复导入数据前建议重新执行 `schema.sql`。
 
 默认测试账号（数据库中存储的是 SHA-256 加盐哈希，登录时仍输入下面的明文密码）：
 
@@ -69,7 +79,7 @@ mysql -u root -p < sql/init.sql
 
 ### 4.1 修改数据库连接
 
-编辑 `backend/src/main/resources/jdbc.properties`，按本机实际填写：
+编辑 `src/backend/src/main/resources/jdbc.properties`，按本机实际填写：
 
 ```properties
 jdbc.driver=com.mysql.cj.jdbc.Driver
@@ -80,13 +90,13 @@ jdbc.password=你的本机MySQL密码
 
 ### 4.2 打包 WAR
 
-在 `backend/` 目录下执行：
+在 `src/backend/` 目录下执行：
 
 ```bash
 mvn clean package -DskipTests
 ```
 
-构建成功后产物：`backend/target/dm-study.war`。
+构建成功后产物：`src/backend/target/dm-study.war`。
 
 ### 4.3 部署到 Tomcat 9
 
@@ -99,7 +109,7 @@ mvn clean package -DskipTests
 
 **方式 B：IDE 部署**
 
-在 IDEA / Eclipse 中配置 Tomcat 9 实例，以 exploded 方式部署 `backend` 工程，上下文路径 `/dm-study`。
+在 IDEA / Eclipse 中配置 Tomcat 9 实例，以 exploded 方式部署 `src/backend` 工程，上下文路径 `/dm-study`。
 
 ### 4.4 后端验证
 
@@ -115,7 +125,7 @@ GET http://localhost:8081/dm-study/api/question/subjects
 
 ### 5.1 开发模式（联调推荐）
 
-在仓库根目录执行：
+在 `src/frontend/` 目录执行：
 
 ```bash
 npm install
@@ -124,7 +134,7 @@ npm run serve
 
 访问 `http://localhost:8080`，登录页出现即前端启动成功。前端通过 `vue.config.js` 把 `/api` 代理到后端 `http://localhost:8081/dm-study`（已带后端上下文路径）。
 
-> 注意：仓库根目录的 `mock-server.js` 是早期纯前端演示用的 Node 假后端，占用 8081 端口。联调 SSM 后端时**不要同时启动它**，以免端口冲突；正式交付以后端工程为准。
+> 注意：`src/frontend/mock-server.js` 是早期纯前端演示用的 Node 假后端，占用 8081 端口。联调 SSM 后端时**不要同时启动它**，以免端口冲突；正式交付以后端工程为准。
 
 ### 5.3 本机浏览器走查记录（2026-12-02）
 
@@ -138,7 +148,7 @@ npm run serve
 npm run build
 ```
 
-产物在 `dist/`，可由 Tomcat / Nginx 托管静态文件，接口仍指向后端地址。
+产物在 `src/frontend/dist/`，可由 Tomcat / Nginx 托管静态文件，接口仍指向后端地址。
 
 ## 六、完整功能验证清单
 
@@ -190,10 +200,11 @@ npm run build
 
 | 工件 | 路径 |
 | --- | --- |
-| 后端 Maven 工程 | `backend/` |
-| 后端构建配置 | `backend/pom.xml` |
-| 数据库初始化脚本 | `sql/init.sql` |
-| 前端工程 | `src/`、`public/`、`package.json`、`vue.config.js` |
+| 后端 Maven 工程 | `src/backend/` |
+| 后端构建配置 | `src/backend/pom.xml` |
+| 数据库建库脚本 | `db/schema.sql` |
+| 数据库初始化数据 | `db/data.sql` |
+| 前端工程 | `src/frontend/`、`src/frontend/public/`、`src/frontend/package.json`、`src/frontend/vue.config.js` |
 | 本部署文档 | `DEPLOY.md` |
 
 > 待补充（实验五/七要求）：`Dockerfile`、`docker-compose.yml`（如采用容器部署）；数据库密码等外置为环境变量或配置模板；健康检查页面或部署验证脚本。

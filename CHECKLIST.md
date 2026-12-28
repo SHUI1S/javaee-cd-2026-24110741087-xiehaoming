@@ -1,6 +1,8 @@
 # 实验八交付检查清单对照表
 
-> 仓库：SHUI1S/javaee-cd-2026-24110741087-xiehaoming（原仓库名 `studious-happiness`）　核查日期：2026-12-02；命名与必备文档补齐日期：2026-12-28
+> 仓库：SHUI1S/javaee-cd-2026-24110741087-xiehaoming（原仓库名 `studious-happiness`）　核查日期：2026-12-02；命名、必备文档与课程平台目录迁移日期：2026-12-28
+>
+> 2026-12-28 目录标准化：后端迁入 `src/backend/`，前端迁入 `src/frontend/`，数据库拆分为 `db/schema.sql` 与 `db/data.sql`，需求文档迁入 `docs/需求/`，架构/数据库/接口文档迁入 `docs/设计/`。下文历史记录中的旧路径（如 `backend/`、`sql/init.sql`）保留用于还原当时核查过程，当前路径以根目录 README 和 `db/README.md` 为准。
 > 核查方式：源码静态审查 + 本机 `mvn clean package` 构建验证（JDK 1.8.0_504 / Maven 3.9.9）
 > 最新状态：三轮加固后重新打包 **BUILD SUCCESS**，23 个源文件编译通过，产出 `target/dm-study.war`；本地与 `origin/main` 齐平，共 25 次提交
 

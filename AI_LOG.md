@@ -105,3 +105,12 @@
 2. 当前学习建议为规则统计生成，尚未接入外部大模型；如后续接入 AI 问答，需要补充接口鉴权、提示词安全、敏感信息过滤、调用日志和成本控制。
 3. `jdbc.properties` 仍保留本地演示数据库密码；生产部署应通过环境变量、配置中心或未提交的外部配置文件注入。
 4. 原始 AI 对话记录未全部导出；本文件已按可核验的 Git 历史和项目文档补登记。
+
+## 六、2026-12-28 课程平台目录标准化
+
+| 项目 | 内容 |
+| --- | --- |
+| 触发原因 | 课程平台要求仓库包含 `db/`、`docs/需求/`、`docs/设计/`、`src/`、README、`.gitignore` 和 AI 使用声明。 |
+| AI 协助内容 | 核对原仓库结构，将后端迁入 `src/backend/`、前端工程迁入 `src/frontend/`；把原合并 SQL 拆成 `db/schema.sql` 和 `db/data.sql`；将需求文档迁入 `docs/需求/`，把架构文档迁入 `docs/设计/`，并补写数据库设计说明书、接口清单和 `db/README.md`；更新 README、部署文档和检查清单中的运行路径。 |
+| 人工验证 | JDK 8 下 `mvn clean package -DskipTests` 构建成功，23 个 Java 源文件编译通过并生成 `src/backend/target/dm-study.war`；`npm run build` 构建完成并生成 `src/frontend/dist/`，仅有包体积和样式模块警告，不影响构建。检查目录、脚本执行顺序和远程推送结果。 |
+| 说明 | 历史提交和早期文档中的 `backend/`、`sql/init.sql` 是迁移前路径；当前仓库以 `src/backend/`、`db/schema.sql`、`db/data.sql` 为准。 |
