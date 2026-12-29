@@ -182,6 +182,7 @@ http://localhost:8080
 | 数据库设计说明书 | [`docs/设计/数据库设计说明书.md`](docs/设计/数据库设计说明书.md) |
 | 接口清单 | [`docs/设计/接口清单.md`](docs/设计/接口清单.md) |
 | AI 使用日志 | [`AI_LOG.md`](AI_LOG.md) |
+| 开发规范与提交说明 | [`docs/开发规范与提交说明.md`](docs/开发规范与提交说明.md) |
 | 部署复现说明 | [`DEPLOY.md`](DEPLOY.md) |
 | 交付检查清单 | [`CHECKLIST.md`](CHECKLIST.md) |
 | 实验报告 | [`reports/`](reports/) |

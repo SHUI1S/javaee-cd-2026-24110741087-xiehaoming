@@ -1,6 +1,13 @@
 -- =============================================
--- 初始化数据脚本（需先执行 schema.sql）
+-- AI学习助手与错题分析系统 初始化数据脚本
 -- 数据库: dm_study
+-- 版本: V1.1
+-- 日期: 2026-12-29
+-- 主要变更:
+--   V1.0 2026-12-02 写入测试用户、10道题目和5条错题。
+--   V1.1 2026-12-29 用户插入语句增加 salt 字段；
+--                 种子账号继续使用课程演示固定盐，保证 123456 可登录。
+-- 执行顺序: 必须先执行 schema.sql。
 -- =============================================
 
 USE `dm_study`;
@@ -9,10 +16,10 @@ USE `dm_study`;
 -- 测试数据
 -- =============================================
 
--- 用户数据（密码为 123456 经 SHA-256 加盐后的哈希，见后端 com.dm.util.PasswordUtils）
-INSERT INTO `user` (username, password, nickname, role) VALUES
-('admin', '0d07a516d9830c755c8807423e4914462db781671695dd312b3f6cabeb745434', '管理员', 2),
-('student', '0d07a516d9830c755c8807423e4914462db781671695dd312b3f6cabeb745434', '小明', 1);
+-- 用户数据（密码为 123456 经 SHA-256 + 固定演示盐计算后的哈希，见后端 com.dm.util.PasswordUtils）
+INSERT INTO `user` (username, password, salt, nickname, role) VALUES
+('admin', '0d07a516d9830c755c8807423e4914462db781671695dd312b3f6cabeb745434', 'dm#study#2026', '管理员', 2),
+('student', '0d07a516d9830c755c8807423e4914462db781671695dd312b3f6cabeb745434', 'dm#study#2026', '小明', 1);
 
 -- 题库数据
 INSERT INTO `question` (subject, type, content, option_a, option_b, option_c, option_d, answer, analysis, knowledge_point, difficulty) VALUES

@@ -7,6 +7,7 @@
         <id property="id" column="id"/>
         <result property="username" column="username"/>
         <result property="password" column="password"/>
+        <result property="salt" column="salt"/>
         <result property="nickname" column="nickname"/>
         <result property="role" column="role"/>
         <result property="createTime" column="create_time"/>
@@ -21,8 +22,8 @@
     </select>
 
     <insert id="insert" parameterType="com.dm.entity.User" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO user (username, password, nickname, role)
-        VALUES (#{username}, #{password}, #{nickname}, #{role})
+        INSERT INTO user (username, password, salt, nickname, role)
+        VALUES (#{username}, #{password}, #{salt}, #{nickname}, #{role})
     </insert>
 
 </mapper>

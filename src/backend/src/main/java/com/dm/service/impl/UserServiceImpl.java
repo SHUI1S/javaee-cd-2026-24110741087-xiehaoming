@@ -26,7 +26,7 @@ public class UserServiceImpl implements UserService {
         if (user == null) {
             throw new RuntimeException("用户不存在");
         }
-        if (!PasswordUtils.matches(password, user.getPassword())) {
+        if (!PasswordUtils.matches(password, user.getPassword(), user.getSalt())) {
             throw new RuntimeException("密码错误");
         }
         return user;
@@ -48,8 +48,10 @@ public class UserServiceImpl implements UserService {
         }
         User user = new User();
         user.setUsername(username.trim());
-        // 入库前做哈希，不保存明文密码
-        user.setPassword(PasswordUtils.hash(password));
+        // 每个用户生成独立随机盐，入库前做哈希，不保存明文密码
+        String salt = PasswordUtils.generateSalt();
+        user.setSalt(salt);
+        user.setPassword(PasswordUtils.hash(password, salt));
         user.setNickname(nickname == null ? username.trim() : nickname);
         user.setRole(1); // 默认学生角色
         userMapper.insert(user);

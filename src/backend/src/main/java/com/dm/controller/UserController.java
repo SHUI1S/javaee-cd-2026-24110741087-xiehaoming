@@ -33,6 +33,7 @@ public class UserController {
 
             // 不返回密码
             user.setPassword(null);
+            user.setSalt(null);
 
             // 写入登录态，供拦截器与后续接口取用
             HttpSession session = request.getSession();
@@ -57,6 +58,7 @@ public class UserController {
             String nickname = params.get("nickname");
             User user = userService.register(username, password, nickname);
             user.setPassword(null);
+            user.setSalt(null);
             return Result.success("注册成功", user);
         } catch (Exception e) {
             return Result.error(e.getMessage());
@@ -84,6 +86,7 @@ public class UserController {
         User user = session == null ? null : (User) session.getAttribute("loginUser");
         if (user != null) {
             user.setPassword(null);
+            user.setSalt(null);
         }
         return Result.success(user);
     }
