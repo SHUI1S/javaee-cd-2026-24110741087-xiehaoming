@@ -1,0 +1,589 @@
+openapi: 3.0.3
+info:
+  title: AI 学习助手与错题分析系统 API
+  version: 1.2.0
+  description: >
+    课程设计接口契约。后端上下文为 /dm-study，DispatcherServlet 映射 /api/*，
+    因此服务器地址为 http://localhost:8081/dm-study/api。认证使用 JSESSIONID Cookie。
+servers:
+  - url: http://localhost:8081/dm-study/api
+    description: 本地 Tomcat 直连
+  - url: http://localhost:8080/api
+    description: Vue 开发代理
+
+tags:
+  - name: 用户模块
+  - name: 题库模块
+  - name: 错题模块
+  - name: 分析模块
+
+paths:
+  /user/login:
+    post:
+      tags: [用户模块]
+      summary: 用户登录
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: 登录成功或业务失败均使用统一 Result 包装
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResult'
+  /user/register:
+    post:
+      tags: [用户模块]
+      summary: 学生注册
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '200':
+          description: 注册结果
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResult'
+  /user/logout:
+    post:
+      tags: [用户模块]
+      summary: 退出登录
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: 会话已销毁
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResult'
+  /user/info:
+    get:
+      tags: [用户模块]
+      summary: 获取当前登录用户
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: 当前用户；未登录时 data 为 null
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResult'
+
+  /question/list:
+    get:
+      tags: [题库模块]
+      summary: 查询题目列表
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/subject'
+        - $ref: '#/components/parameters/type'
+        - $ref: '#/components/parameters/keyword'
+      responses:
+        '200':
+          description: 题目数组
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionListResult'
+  /question/subjects:
+    get:
+      tags: [题库模块]
+      summary: 获取全部学科
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: 学科名称数组
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StringListResult'
+  /question/{id}:
+    get:
+      tags: [题库模块]
+      summary: 查询题目详情
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200':
+          description: 题目详情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionResult'
+    put:
+      tags: [题库模块]
+      summary: 修改题目（管理员）
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Question'
+      responses:
+        '200':
+          description: 修改结果
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResult'
+    delete:
+      tags: [题库模块]
+      summary: 删除题目（管理员；被错题引用时拒绝）
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200':
+          description: 删除结果
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResult'
+  /question:
+    post:
+      tags: [题库模块]
+      summary: 新增题目（管理员）
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Question'
+      responses:
+        '200':
+          description: 新增结果
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResult'
+
+  /wrong/list:
+    get:
+      tags: [错题模块]
+      summary: 查询当前用户错题列表
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/subject'
+        - name: mastered
+          in: query
+          required: false
+          schema:
+            type: integer
+            enum: [0, 1]
+          description: 0 未掌握，1 已掌握
+      responses:
+        '200':
+          description: 错题数组（含关联题目信息）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WrongListResult'
+  /wrong/{id}:
+    get:
+      tags: [错题模块]
+      summary: 查询单条错题（仅本人）
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200':
+          description: 错题详情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WrongResult'
+    put:
+      tags: [错题模块]
+      summary: 更新错题（仅本人）
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WrongQuestion'
+      responses:
+        '200':
+          description: 更新结果
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResult'
+    delete:
+      tags: [错题模块]
+      summary: 删除错题（仅本人）
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200':
+          description: 删除结果
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResult'
+  /wrong:
+    post:
+      tags: [错题模块]
+      summary: 加入错题本
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WrongQuestion'
+      responses:
+        '200':
+          description: 加入结果；重复题目返回业务错误
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResult'
+
+  /analysis/overview:
+    get:
+      tags: [分析模块]
+      summary: 错题总览
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: 总数、掌握数、未掌握数、掌握率
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OverviewResult'
+  /analysis/bySubject:
+    get:
+      tags: [分析模块]
+      summary: 按学科统计
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: 学科分布
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatListResult'
+  /analysis/byType:
+    get:
+      tags: [分析模块]
+      summary: 按题型统计
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: 题型分布
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatListResult'
+  /analysis/byKnowledge:
+    get:
+      tags: [分析模块]
+      summary: 按知识点统计
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: 知识点分布
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatListResult'
+  /analysis/report:
+    get:
+      tags: [分析模块]
+      summary: 学习报告
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: 概览、维度统计和建议
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportResult'
+
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: JSESSIONID
+      description: 登录成功后由服务端下发的 Session Cookie。
+  parameters:
+    id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    subject:
+      name: subject
+      in: query
+      required: false
+      schema:
+        type: string
+    type:
+      name: type
+      in: query
+      required: false
+      schema:
+        type: string
+    keyword:
+      name: keyword
+      in: query
+      required: false
+      schema:
+        type: string
+  schemas:
+    Result:
+      type: object
+      properties:
+        code:
+          type: integer
+          example: 200
+        message:
+          type: string
+          example: 操作成功
+        data:
+          description: 业务数据，可能为对象、数组或 null
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+          example: student
+        password:
+          type: string
+          example: '123456'
+    RegisterRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+        nickname:
+          type: string
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        nickname:
+          type: string
+        role:
+          type: integer
+          description: 1 学生，2 管理员
+        password:
+          type: string
+          description: 接口响应中固定为 null
+        salt:
+          type: string
+          description: 接口响应中固定为 null
+    Question:
+      type: object
+      properties:
+        id:
+          type: integer
+        subject:
+          type: string
+        type:
+          type: string
+        content:
+          type: string
+        optionA:
+          type: string
+        optionB:
+          type: string
+        optionC:
+          type: string
+        optionD:
+          type: string
+        answer:
+          type: string
+        analysis:
+          type: string
+        knowledgePoint:
+          type: string
+        difficulty:
+          type: integer
+    WrongQuestion:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+          description: 新增时由服务端从 Session 覆盖，前端传值无效
+        questionId:
+          type: integer
+        userAnswer:
+          type: string
+        wrongReason:
+          type: string
+        mastered:
+          type: integer
+          enum: [0, 1]
+        wrongTime:
+          type: string
+          format: date-time
+        question:
+          $ref: '#/components/schemas/Question'
+    Overview:
+      type: object
+      properties:
+        total:
+          type: integer
+        mastered:
+          type: integer
+        notMastered:
+          type: integer
+        masterRate:
+          type: number
+          format: float
+    StatItem:
+      type: object
+      properties:
+        name:
+          type: string
+        count:
+          type: integer
+        percentage:
+          type: number
+          format: float
+    Report:
+      type: object
+      properties:
+        overview:
+          $ref: '#/components/schemas/Overview'
+        bySubject:
+          type: array
+          items:
+            $ref: '#/components/schemas/StatItem'
+        byType:
+          type: array
+          items:
+            $ref: '#/components/schemas/StatItem'
+        byKnowledge:
+          type: array
+          items:
+            $ref: '#/components/schemas/StatItem'
+        suggestions:
+          type: array
+          items:
+            type: string
+    MessageResult:
+      allOf:
+        - $ref: '#/components/schemas/Result'
+        - type: object
+          properties:
+            data:
+              nullable: true
+    UserResult:
+      allOf:
+        - $ref: '#/components/schemas/Result'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/User'
+    QuestionResult:
+      allOf:
+        - $ref: '#/components/schemas/Result'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/Question'
+    QuestionListResult:
+      allOf:
+        - $ref: '#/components/schemas/Result'
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/Question'
+    WrongResult:
+      allOf:
+        - $ref: '#/components/schemas/Result'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/WrongQuestion'
+    WrongListResult:
+      allOf:
+        - $ref: '#/components/schemas/Result'
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/WrongQuestion'
+    StringListResult:
+      allOf:
+        - $ref: '#/components/schemas/Result'
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                type: string
+    OverviewResult:
+      allOf:
+        - $ref: '#/components/schemas/Result'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/Overview'
+    StatListResult:
+      allOf:
+        - $ref: '#/components/schemas/Result'
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/StatItem'
+    ReportResult:
+      allOf:
+        - $ref: '#/components/schemas/Result'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/Report'

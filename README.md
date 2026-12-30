@@ -65,7 +65,12 @@ javaee-cd-2026-24110741087-xiehaoming/
 │   ├── 设计/
 │   │   ├── 架构设计说明书.md
 │   │   ├── 数据库设计说明书.md
-│   │   └── 接口清单.md
+│   │   ├── 接口清单.md
+│   │   └── 组件交互时序图.md
+│   ├── api/
+│   │   ├── README.md                # 接口测试说明与 curl 示例
+│   │   └── openapi.yaml             # OpenAPI 3.0 接口契约
+│   ├── 提交记录核查说明.md
 │   └── screenshots/                  # 页面走查截图
 ├── src/
 │   ├── backend/                      # SSM 后端 Maven 工程
@@ -179,8 +184,12 @@ http://localhost:8080
 | --- | --- |
 | 需求规格说明书 | [`docs/需求/需求规格说明书.md`](docs/需求/需求规格说明书.md) |
 | 架构设计说明书 | [`docs/设计/架构设计说明书.md`](docs/设计/架构设计说明书.md) |
+| 组件交互时序图 | [`docs/设计/组件交互时序图.md`](docs/设计/组件交互时序图.md) |
 | 数据库设计说明书 | [`docs/设计/数据库设计说明书.md`](docs/设计/数据库设计说明书.md) |
 | 接口清单 | [`docs/设计/接口清单.md`](docs/设计/接口清单.md) |
+| OpenAPI 接口契约 | [`docs/api/openapi.yaml`](docs/api/openapi.yaml) |
+| 接口测试说明 | [`docs/api/README.md`](docs/api/README.md) |
+| 提交记录核查说明 | [`docs/提交记录核查说明.md`](docs/提交记录核查说明.md) |
 | AI 使用日志 | [`AI_LOG.md`](AI_LOG.md) |
 | 开发规范与提交说明 | [`docs/开发规范与提交说明.md`](docs/开发规范与提交说明.md) |
 | 部署复现说明 | [`DEPLOY.md`](DEPLOY.md) |
