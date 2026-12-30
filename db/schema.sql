@@ -31,7 +31,8 @@ DROP TABLE IF EXISTS `user`;
 CREATE TABLE `user` (
   `id` INT PRIMARY KEY AUTO_INCREMENT COMMENT '用户ID',
   `username` VARCHAR(50) NOT NULL UNIQUE COMMENT '用户名',
-  `password` VARCHAR(100) NOT NULL COMMENT '密码',
+  `password` VARCHAR(100) NOT NULL COMMENT '密码哈希',
+  `salt` VARCHAR(64) NOT NULL DEFAULT '' COMMENT '密码独立盐值；种子账号使用固定演示盐，新注册用户使用随机盐',
   `nickname` VARCHAR(50) COMMENT '昵称',
   `role` TINYINT DEFAULT 1 COMMENT '角色: 1-学生 2-管理员',
   `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间'
