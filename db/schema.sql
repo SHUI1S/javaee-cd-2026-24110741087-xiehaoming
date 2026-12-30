@@ -1,12 +1,13 @@
 -- =============================================
 -- AI学习助手与错题分析系统 建库建表脚本
 -- 数据库: dm_study
--- 版本: V1.1
--- 日期: 2026-12-29
+-- 版本: V1.2
+-- 日期: 2026-12-30
 -- 主要变更:
 --   V1.0 2026-12-02 建立 user/question/wrong_question 三张表和外键。
 --   V1.1 2026-12-29 user 表新增 salt 字段，用于保存用户独立密码盐；
 --                 种子账号使用固定演示盐，新注册用户使用随机盐。
+--   V1.2 2026-12-30 新增 v_wrong_question_analysis 错题分析聚合视图。
 -- 执行顺序: 先执行本脚本，再执行 data.sql。
 -- 说明: 本脚本可重复执行；执行前会按子表到父表顺序删除旧表。
 -- =============================================
@@ -18,7 +19,8 @@ USE dm_study;
 -- 关闭外键约束检查，保证脚本可重复执行（先删被引用的父表会被外键拦住）
 SET FOREIGN_KEY_CHECKS = 0;
 
--- 按子表到父表的顺序删除：错题表 -> 题库表 -> 用户表
+-- 视图依赖错题表和题库表，先删除视图，再按子表到父表顺序删表
+DROP VIEW IF EXISTS `v_wrong_question_analysis`;
 DROP TABLE IF EXISTS `wrong_question`;
 DROP TABLE IF EXISTS `question`;
 DROP TABLE IF EXISTS `user`;
@@ -71,3 +73,22 @@ CREATE TABLE `wrong_question` (
 
 -- 恢复外键约束检查
 SET FOREIGN_KEY_CHECKS = 1;
+
+-- ----------------------------
+-- 错题分析聚合视图
+-- 说明：按用户、学科、题型、知识点汇总错题数量、掌握数量和最近错误时间。
+-- 应用当前仍通过 MyBatis 动态 SQL 支持筛选和分页；该视图用于数据库侧统计、核查和后续报表扩展。
+-- ----------------------------
+CREATE OR REPLACE VIEW `v_wrong_question_analysis` AS
+SELECT
+    w.`user_id`,
+    q.`subject`,
+    q.`type`,
+    q.`knowledge_point`,
+    COUNT(*) AS `wrong_count`,
+    SUM(CASE WHEN w.`mastered` = 1 THEN 1 ELSE 0 END) AS `mastered_count`,
+    SUM(CASE WHEN w.`mastered` = 0 THEN 1 ELSE 0 END) AS `unmastered_count`,
+    MAX(w.`wrong_time`) AS `last_wrong_time`
+FROM `wrong_question` w
+INNER JOIN `question` q ON w.`question_id` = q.`id`
+GROUP BY w.`user_id`, q.`subject`, q.`type`, q.`knowledge_point`;

@@ -18,7 +18,7 @@ mysql -u root -p < db/data.sql
 
 也可以在 Navicat、DBeaver、MySQL Workbench 中依次打开并执行：
 
-- `db/schema.sql`：创建数据库、用户表、题库表、错题表、外键约束。
+- `db/schema.sql`：创建数据库、用户表、题库表、错题表、外键约束和错题分析视图 `v_wrong_question_analysis`。
 - `db/data.sql`：写入管理员、学生、题目和错题示例数据。
 
 ## 测试账号
